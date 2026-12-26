@@ -7,6 +7,7 @@ export default function UploadDropzone({ onAnalyze, onLoadSample, isLoading }) {
   const [rawText, setRawText] = useState('');
   const [jobDescription, setJobDescription] = useState('');
   const [activeTab, setActiveTab] = useState('file'); // 'file' | 'text'
+  const [allowExternalAi, setAllowExternalAi] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -35,11 +36,13 @@ export default function UploadDropzone({ onAnalyze, onLoadSample, isLoading }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!file && !rawText.trim()) return;
-    onAnalyze({ file, text: rawText, jobDescription });
+    const selectedFile = activeTab === 'file' ? file : null;
+    const selectedText = activeTab === 'text' ? rawText.trim() : '';
+    if (!selectedFile && !selectedText) return;
+    onAnalyze({ file: selectedFile, text: selectedText, jobDescription, allowExternalAi });
   };
 
-  const canSubmit = (file || rawText.trim().length > 20) && !isLoading;
+  const canSubmit = (activeTab === 'file' ? Boolean(file) : rawText.trim().length > 20) && !isLoading;
 
   return (
     <div className="upload-container">
@@ -134,6 +137,11 @@ export default function UploadDropzone({ onAnalyze, onLoadSample, isLoading }) {
           {/* Job Description */}
           <JDInput value={jobDescription} onChange={setJobDescription} />
 
+          <label className="privacy-option">
+            <input type="checkbox" checked={allowExternalAi} onChange={(e) => setAllowExternalAi(e.target.checked)} />
+            <span>Use external AI analysis (may send resume content and job description to the configured AI provider). Leave unchecked for local rule-based feedback.</span>
+          </label>
+
           {/* Action Row */}
           <div className="upload-actions">
             <button
@@ -159,3 +167,4 @@ export default function UploadDropzone({ onAnalyze, onLoadSample, isLoading }) {
     </div>
   );
 }
+

@@ -884,3 +884,7 @@
     display: block;
   }
 }
+
+
+.privacy-option { display: flex; gap: 0.65rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.5; margin: 0.5rem 0; }
+.privacy-option input { margin-top: 0.2rem; flex-shrink: 0; }
