@@ -105,7 +105,7 @@ def parse_resume_text(raw_text: str) -> ParsedDocument:
             continue
 
         # Item categorization
-        item_id = f"item-{re.sub(r'[^a-zA-Z0-9]', '', current_sec_title.lower())}-{item_counter}"
+        item_id = f"item-{re.sub(r'[^a-zA-Z0-9]', '', current_sec_title.lower())}-{sec_counter}-{item_counter}"
         item_counter += 1
 
         is_bullet = bool(re.match(r'^[\u2022\u2023\u25E6\u2043\u2219\-\*]\s+', line))
@@ -139,3 +139,4 @@ def parse_resume_text(raw_text: str) -> ParsedDocument:
         sections=sections,
         rawText=raw_text
     )
+

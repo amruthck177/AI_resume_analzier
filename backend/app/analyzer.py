@@ -422,34 +422,36 @@ def _analyze_with_editorial_rules(doc: ParsedDocument, jd: Optional[str] = None)
 # LLM back-ends (Gemini primary, Anthropic / OpenAI stubs)
 # ---------------------------------------------------------------------------
 
-async def analyze_resume(doc: ParsedDocument, job_description: Optional[str] = None) -> AnalysisResponse:
+async def analyze_resume(doc: ParsedDocument, job_description: Optional[str] = None, *, allow_external_ai: bool = False) -> AnalysisResponse:
+    if not allow_external_ai:
+        return _analyze_with_editorial_rules(doc, job_description)
     gemini_key = os.getenv("GEMINI_API_KEY")
     anthropic_key = os.getenv("ANTHROPIC_API_KEY")
     openai_key = os.getenv("OPENAI_API_KEY")
 
-    if gemini_key:
+    if gemini_key and gemini_key != "your_gemini_api_key_here":
         try:
             return await _analyze_with_gemini(doc, job_description, gemini_key)
         except Exception as e:
-            print(f"[Analyzer] Gemini failed ({e}), falling back to heuristic engine.")
+            print("[Analyzer] Gemini unavailable; using the heuristic engine.")
 
     if anthropic_key:
         try:
             return await _analyze_with_anthropic(doc, job_description, anthropic_key)
         except Exception as e:
-            print(f"[Analyzer] Anthropic failed ({e}), falling back to heuristic engine.")
+            print("[Analyzer] Anthropic unavailable; using the heuristic engine.")
 
     if openai_key:
         try:
             return await _analyze_with_openai(doc, job_description, openai_key)
         except Exception as e:
-            print(f"[Analyzer] OpenAI failed ({e}), falling back to heuristic engine.")
+            print("[Analyzer] OpenAI unavailable; using the heuristic engine.")
 
     return _analyze_with_editorial_rules(doc, job_description)
 
 
 async def _analyze_with_gemini(doc: ParsedDocument, jd: Optional[str], api_key: str) -> AnalysisResponse:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 
     sections_payload = []
     for s in doc.sections:
@@ -497,7 +499,7 @@ Resume Document (use these IDs for anchorId):
     async with httpx.AsyncClient(timeout=35.0) as client:
         resp = await client.post(
             url,
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
             json={
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {"responseMimeType": "application/json"},
@@ -505,7 +507,7 @@ Resume Document (use these IDs for anchorId):
         )
 
     if resp.status_code != 200:
-        raise RuntimeError(f"Gemini returned {resp.status_code}: {resp.text[:300]}")
+        raise RuntimeError(f"Gemini returned HTTP {resp.status_code}")
 
     data = resp.json()
     raw = data["candidates"][0]["content"]["parts"][0]["text"]
@@ -526,3 +528,4 @@ async def _analyze_with_anthropic(doc: ParsedDocument, jd: Optional[str], api_ke
 async def _analyze_with_openai(doc: ParsedDocument, jd: Optional[str], api_key: str) -> AnalysisResponse:
     # Falls back to heuristic engine for now
     return _analyze_with_editorial_rules(doc, jd)
+

@@ -280,3 +280,10 @@ Returns pre-analyzed sample candidate data for instant preview and testing.
 ## 🛡️ License
 
 MIT License — free for educational and commercial use.
+
+
+## Privacy and automated verification
+
+The default analysis is local and rule-based, even when a provider key is configured. The optional external-AI checkbox explicitly enables provider processing for that request; the sample always stays local. Configure permitted frontend origins through `RESUME_ALLOWED_ORIGINS` and the frontend API URL through `VITE_API_BASE_URL` when hosting privately. Uploads are limited to 5 MB and extracted or pasted resume text to 100,000 characters; job descriptions are limited to 20,000 characters. Public deployments also require authentication, request-rate limits and infrastructure-level body/processing limits.
+
+Run backend checks with `python -m unittest discover -s backend/tests -v` (after installing backend requirements), and build the frontend using `npm ci --prefix frontend && npm run build --prefix frontend`. Automated tests use synthetic documents and mock external providers; no live resume data or provider quota is used. The sample resume is fictional.

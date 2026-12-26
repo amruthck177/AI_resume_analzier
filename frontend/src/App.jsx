@@ -7,7 +7,7 @@ import AnalysisProgress from './components/AnalysisProgress';
 import ErrorNotice from './components/ErrorNotice';
 import './App.css';
 
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 export default function App() {
   const [viewState, setViewState] = useState('upload'); // 'upload' | 'loading' | 'results' | 'error'
@@ -19,12 +19,13 @@ export default function App() {
 
   const documentRef = useRef(null);
 
-  const handleAnalyze = async ({ file, text, jobDescription }) => {
+  const handleAnalyze = async ({ file, text, jobDescription, allowExternalAi }) => {
     setViewState('loading');
     setErrorMessage('');
 
     try {
       const formData = new FormData();
+      formData.append('allow_external_ai', String(Boolean(allowExternalAi)));
       if (file) {
         formData.append('file', file);
       }
@@ -156,3 +157,4 @@ export default function App() {
     </div>
   );
 }
+
